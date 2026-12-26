@@ -145,7 +145,20 @@ function askSuspect(name){
  ['Salonun yakınındaydım. Sonra odama çıktım.','Bazen anlaşamazdık ama ona zarar vermedim.','Üzerime kahve döküldü, o yüzden değiştirdim.'],
  ['Bahçe kapısının kilidini kontrol ediyordum.','Arka kapının anahtarı bende ve komiserde bulunur.','İş ayakkabılarımı giyiyordum.']
  ];let idx=['Mert Kaya','Selin Aras','Cem Yıldız'].indexOf(name);if(idx<0)idx=0;
- openDialogue(name,'ŞÜPHELİ İFADESİ',entry[0],entry.slice(1).map((q,i)=>({label:q,action:()=>{let response=responses[idx][i];notes.push(`${name} ifadesi: ${response}`);asked[name]=(asked[name]||0)+1;openDialogue(name,'ŞÜPHELİ İFADESİ',response,[{label:'Başka bir soru sor.',action:()=>askSuspect(name)},{label:'İfadeyi not et ve ayrıl.',action:()=>{$('#dialogue').classList.remove('show');toast('İfade dedektif defterine kaydedildi.')}}])}}).concat([{label:'Konuşmayı bitir.',action:()=>$('#dialogue').classList.remove('show')}]))
+ const choices=entry.slice(1).map((q,i)=>({
+  label:q,
+  action:()=>{
+   const response=responses[idx][i];
+   notes.push(`${name} ifadesi: ${response}`);
+   asked[name]=(asked[name]||0)+1;
+   openDialogue(name,'ŞÜPHELİ İFADESİ',response,[
+    {label:'Başka bir soru sor.',action:()=>askSuspect(name)},
+    {label:'İfadeyi not et ve ayrıl.',action:()=>{$('#dialogue').classList.remove('show');toast('İfade dedektif defterine kaydedildi.')}}
+   ]);
+  }
+ }));
+ choices.push({label:'Konuşmayı bitir.',action:()=>$('#dialogue').classList.remove('show')});
+ openDialogue(name,'ŞÜPHELİ İFADESİ',entry[0],choices);
 }
 function renderPanel(which){
  const p=$('#sidePanel'),content=$('#panelContent');p.classList.add('open');document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.panel===which));
