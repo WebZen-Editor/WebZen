@@ -4,7 +4,14 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <div id="game">
  <header><div class="brand"><span class="sigil">◈</span><div><b>GÖLGE DOSYASI</b><small>ÖZEL SORUŞTURMA BÜROSU</small></div></div><div class="topright"><span id="locationName">DEDEKTİF BÜROSU</span><span class="case-pill">DOSYA #001</span><button id="soundBtn" title="Ses">♫</button></div></header>
- <main id="viewport"><div id="loading"><div class="loader"></div><b>SAHNE HAZIRLANIYOR</b><small>Modeller yükleniyor...</small></div>
+ <main id="viewport"><div id="loading">
+   <div class="loading-mark">◈</div><b class="loading-title">SAHNE HAZIRLANIYOR</b>
+   <small id="loadingStatus">3D modeller bekleniyor...</small>
+   <div class="loading-progress"><div id="loadingBar"></div></div>
+   <div class="loading-meta"><span id="loadingPercent">0%</span><span id="loadingCount">0 / 3 model</span></div>
+   <div id="modelLoadingList" class="model-loading-list" aria-live="polite"></div>
+   <small id="loadingError" class="loading-error"></small>
+  </div>
   <div class="crosshair">＋</div><div class="scene-hint" id="sceneHint">Nesneleri incelemek için üzerlerine tıkla</div>
   <div class="intro-card" id="introCard"><div class="eyebrow">YENİ SORUŞTURMA • 01</div><h1>Gece Yarısı<br><em>Vakası</em></h1><p>Şehir merkezindeki eski bir malikânede şüpheli bir ölüm gerçekleşti. Polis, olayın aydınlatılması için yardımını istiyor.</p><button id="acceptCase">DOSYAYI KABUL ET <span>→</span></button></div>
   <div class="dialogue" id="dialogue"><div class="dialogue-head"><span id="speakerRole">POLİS MEMURU</span><button id="closeDialogue">✕</button></div><h2 id="speakerName">Komiser</h2><p id="dialogueText"></p><div id="dialogueChoices"></div></div>
@@ -15,4 +22,17 @@
  <div class="toast" id="toast"></div>
  <div class="inspect-card" id="inspectCard"><button id="inspectClose">×</button><small>İNCELEME</small><h3 id="inspectTitle"></h3><p id="inspectText"></p><button id="collectEvidence">KANIT OLARAK KAYDET ◇</button></div>
 </div>
+<script>
+window.addEventListener('error',function(e){
+ const b=document.getElementById('loading');if(!b||b.dataset.ready==='true')return;
+ const s=document.getElementById('loadingStatus'),m=document.getElementById('loadingError');
+ if(s)s.textContent='Oyun başlatılamadı';if(m)m.textContent=(e.message||'JavaScript yükleme hatası')+' — Sayfayı yenileyip tekrar dene.';
+ b.style.display='flex';
+});
+window.addEventListener('unhandledrejection',function(e){
+ const b=document.getElementById('loading');if(!b||b.dataset.ready==='true')return;
+ const s=document.getElementById('loadingStatus'),m=document.getElementById('loadingError');
+ if(s)s.textContent='Oyun başlatılamadı';if(m)m.textContent=String(e.reason||'Modül yükleme hatası');b.style.display='flex';
+});
+</script>
 <script type="module" src="game.js"></script></body></html>

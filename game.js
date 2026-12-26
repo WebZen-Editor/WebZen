@@ -8,6 +8,48 @@ const hemi=new THREE.HemisphereLight(0xb8c9d6,0x28201a,2.0);scene.add(hemi);
 const key=new THREE.DirectionalLight(0xffd8a3,3.0);key.position.set(-5,9,6);key.castShadow=true;key.shadow.mapSize.set(2048,2048);scene.add(key);
 const fill=new THREE.PointLight(0x8aaec4,18,20);fill.position.set(4,4,2);scene.add(fill);
 const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2(), loader=new GLTFLoader();let interactables=[],activeObj=null,room='office',caseAccepted=false,hasArrived=false,clues=[],notes=[],asked={},suspects=[],cameraTarget=new THREE.Vector3(0,1,0),drag=false,lastX=0,lastY=0,yaw=0,pitch=.24;
+
+const loadingUI={items:new Map(),total:0,settled:0};
+function safeText(id,value){const el=document.getElementById(id);if(el)el.textContent=value}
+function renderLoading(){
+ const list=$('#modelLoadingList');if(!list)return;list.innerHTML='';
+ for(const item of loadingUI.items.values()){
+  const row=document.createElement('div');row.className='model-row '+item.state;
+  const name=document.createElement('span');name.textContent=item.name;
+  const state=document.createElement('span');state.className='model-state';
+  state.textContent=item.state==='done'?'Yüklendi':item.state==='failed'?'Yüklenemedi':item.state==='loading'?`Yükleniyor · ${item.percent}%`:'Bekliyor';
+  row.append(name,state);list.append(row);
+ }
+ const progress=loadingUI.total?Math.round([...loadingUI.items.values()].reduce((s,x)=>s+(x.state==='done'||x.state==='failed'?100:x.state==='loading'?x.percent:0),0)/loadingUI.total):0;
+ const bar=$('#loadingBar');if(bar)bar.style.width=progress+'%';
+ safeText('loadingPercent',progress+'%');safeText('loadingCount',`${loadingUI.settled} / ${loadingUI.total} model`);
+ const active=[...loadingUI.items.values()].find(x=>x.state==='loading');
+ if(loadingUI.settled<loadingUI.total)safeText('loadingStatus',active?`${active.name} yükleniyor...`:'3D modeller hazırlanıyor...');
+ else{
+  const failed=[...loadingUI.items.values()].filter(x=>x.state==='failed').length;
+  safeText('loadingStatus',failed?`${failed} model yüklenemedi; sahne yine de açılıyor.`:'Tüm modeller yüklendi. Sahne hazır!');
+  const box=$('#loading');if(box){box.dataset.ready='true';setTimeout(()=>box.style.display='none',failed?2600:650)}
+ }
+}
+function beginModelLoading(models){
+ loadingUI.items.clear();loadingUI.total=models.length;loadingUI.settled=0;
+ for(const model of models)loadingUI.items.set(model.path,{name:model.name,state:'waiting',percent:0});
+ const box=$('#loading');if(box){box.dataset.ready='false';box.style.display='flex'}renderLoading();
+}
+function loadTrackedModel(path,pos,scale,name,desc){
+ const item=loadingUI.items.get(path);if(item){item.state='loading';item.percent=0;renderLoading()}
+ loader.load(path,g=>{
+  if(item){item.state='done';item.percent=100;loadingUI.settled++;renderLoading()}
+  const m=g.scene;m.position.set(...pos);m.scale.setScalar(scale);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  scene.add(m);m.userData.roomObject=true;addInteract(m,name,desc);
+ },xhr=>{
+  if(item){if(xhr.lengthComputable&&xhr.total>0)item.percent=Math.min(99,Math.round(xhr.loaded/xhr.total*100));else item.percent=Math.min(94,item.percent+2);renderLoading()}
+ },err=>{
+  console.error('Model yüklenemedi:',path,err);
+  if(item){item.state='failed';item.percent=100;loadingUI.settled++;renderLoading()}
+ });
+}
+
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 const M={floor:mat(0x343b3e),wall:mat(0x202b30),wood:mat(0x593f2b),dark:mat(0x171d20),gold:mat(0xb99a61,.35,.65),fabric:mat(0x35434a),paper:mat(0xd6c9a9),red:mat(0x783d38),skin:mat(0xc99b78),shirt:mat(0x263c50),coat:mat(0x333b40),glass:new THREE.MeshStandardMaterial({color:0x7eabb8,transparent:true,opacity:.38,roughness:.12})};
 function box(name,pos,size,material,opts={}){const o=new THREE.Mesh(new THREE.BoxGeometry(...size),material);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;o.name=name;scene.add(o);return o}
@@ -50,14 +92,17 @@ function makePerson(name,role,pos,shirt=0x263c50,kind='suspect'){
  suspects.push({name,role,group});
  return group;
 }
-function loadModel(path,pos,scale,name,desc){
- loader.load(path,g=>{let m=g.scene;m.position.set(...pos);m.scale.setScalar(scale);m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(m);m.userData.roomObject=true;addInteract(m,name,desc);},undefined,()=>{});
-}
 function buildOffice(){
  clearScene();roomBase();addDeskSet();
- loadModel('assets/models/office/Book Stack by Danni Bittman - 1WggoIFq8tx.glb',[-.2,1.2,-1.35],.35,'Kitap yığını','Kitapların arasında eski bir gazete kupürü var.');
- loadModel('assets/models/office/Watch by Poly by Google - 5MFJqeBgWBn.glb',[.9,1.35,-1.3],.28,'Cep saati','Saatin camında ince bir çatlak var.');
- loadModel('assets/models/office/Hour Glass by Poly by Google - 0nA658LJlU7.glb',[1.65,1.4,-1.3],.28,'Kum saati','Kum neredeyse tükenmiş.');
+ const models=[
+  {path:'assets/models/office/Book Stack by Danni Bittman - 1WggoIFq8tx.glb',name:'Kitap yığını'},
+  {path:'assets/models/office/Watch by Poly by Google - 5MFJqeBgWBn.glb',name:'Cep saati'},
+  {path:'assets/models/office/Hour Glass by Poly by Google - 0nA658LJlU7.glb',name:'Kum saati'}
+ ];
+ beginModelLoading(models);
+ loadTrackedModel(models[0].path,[-.2,1.2,-1.35],.35,'Kitap yığını','Kitapların arasında eski bir gazete kupürü var.');
+ loadTrackedModel(models[1].path,[.9,1.35,-1.3],.28,'Cep saati','Saatin camında ince bir çatlak var.');
+ loadTrackedModel(models[2].path,[1.65,1.4,-1.3],.28,'Kum saati','Kum neredeyse tükenmiş.');
 }
 function buildCrime(){
  clearScene();suspects=[];roomBase(true);
@@ -122,7 +167,7 @@ function onClick(e){if(drag)return;const rect=renderer.domElement.getBoundingCli
 renderer.domElement.addEventListener('click',onClick);
 renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY});window.addEventListener('pointerup',()=>drag=false);window.addEventListener('pointermove',e=>{if(!drag)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.005;pitch=Math.max(-.2,Math.min(.65,pitch+dy*.003))});
 window.addEventListener('keydown',e=>{let step=.3;if(e.key.toLowerCase()==='a')cameraTarget.x-=step;if(e.key.toLowerCase()==='d')cameraTarget.x+=step;if(e.key.toLowerCase()==='w')cameraTarget.z-=step;if(e.key.toLowerCase()==='s')cameraTarget.z+=step;if(e.key==='Escape'){$('#dialogue').classList.remove('show');$('#inspectCard').classList.remove('show');$('#sidePanel').classList.remove('open')}});
-buildOffice();setTimeout(()=>$('#loading').style.display='none',900);
+buildOffice();
 $('#introCard').style.display='block';
 updateObjective('Kapı çaldı. Polis memuruyla konuş.');
 // Start with the officer at the office entrance.
