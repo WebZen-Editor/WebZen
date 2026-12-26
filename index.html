@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Gölge Dosyası | Dedektiflik</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="style.css?v=20261226-2"></head><body>
 <div id="game">
  <header><div class="brand"><span class="sigil">◈</span><div><b>GÖLGE DOSYASI</b><small>ÖZEL SORUŞTURMA BÜROSU</small></div></div><div class="topright"><span id="locationName">DEDEKTİF BÜROSU</span><span class="case-pill">DOSYA #001</span><button id="soundBtn" title="Ses">♫</button></div></header>
  <main id="viewport"><div id="loading">
@@ -24,15 +24,16 @@
 </div>
 <script>
 window.addEventListener('error',function(e){
+ console.error('Gölge Dosyası yükleme hatası',e.error||e.message,e.filename,e.lineno,e.colno);
  const b=document.getElementById('loading');if(!b||b.dataset.ready==='true')return;
  const s=document.getElementById('loadingStatus'),m=document.getElementById('loadingError');
- if(s)s.textContent='Oyun başlatılamadı';if(m)m.textContent=(e.message||'JavaScript yükleme hatası')+' — Sayfayı yenileyip tekrar dene.';
+ if(s)s.textContent='Oyun başlatılamadı';if(m){const where=e.filename?(e.filename.split('/').pop()+':'+(e.lineno||'?')+':'+(e.colno||'?')):'';m.textContent=(e.message||'JavaScript yükleme hatası')+(where?' ['+where+']':'')+' — Ayrıntı için konsolu kontrol et.';}
  b.style.display='flex';
 });
 window.addEventListener('unhandledrejection',function(e){
  const b=document.getElementById('loading');if(!b||b.dataset.ready==='true')return;
  const s=document.getElementById('loadingStatus'),m=document.getElementById('loadingError');
- if(s)s.textContent='Oyun başlatılamadı';if(m)m.textContent=String(e.reason||'Modül yükleme hatası');b.style.display='flex';
+ console.error('Gölge Dosyası modül hatası',e.reason);if(s)s.textContent='Oyun başlatılamadı';if(m){const reason=e.reason; m.textContent=String(reason&&reason.message||reason||'Modül yükleme hatası');}b.style.display='flex';
 });
 </script>
-<script type="module" src="game.js"></script></body></html>
+<script type="module" src="game.js?v=20261226-2"></script></body></html>
