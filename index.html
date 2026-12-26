@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Gölge Dosyası | Dedektiflik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="game">
+ <header><div class="brand"><span class="sigil">◈</span><div><b>GÖLGE DOSYASI</b><small>ÖZEL SORUŞTURMA BÜROSU</small></div></div><div class="topright"><span id="locationName">DEDEKTİF BÜROSU</span><span class="case-pill">DOSYA #001</span><button id="soundBtn" title="Ses">♫</button></div></header>
+ <main id="viewport"><div id="loading"><div class="loader"></div><b>SAHNE HAZIRLANIYOR</b><small>Modeller yükleniyor...</small></div>
+  <div class="crosshair">＋</div><div class="scene-hint" id="sceneHint">Nesneleri incelemek için üzerlerine tıkla</div>
+  <div class="intro-card" id="introCard"><div class="eyebrow">YENİ SORUŞTURMA • 01</div><h1>Gece Yarısı<br><em>Vakası</em></h1><p>Şehir merkezindeki eski bir malikânede şüpheli bir ölüm gerçekleşti. Polis, olayın aydınlatılması için yardımını istiyor.</p><button id="acceptCase">DOSYAYI KABUL ET <span>→</span></button></div>
+  <div class="dialogue" id="dialogue"><div class="dialogue-head"><span id="speakerRole">POLİS MEMURU</span><button id="closeDialogue">✕</button></div><h2 id="speakerName">Komiser</h2><p id="dialogueText"></p><div id="dialogueChoices"></div></div>
+ </main>
+ <aside class="left-tools"><button class="tool active" data-panel="case"><span>▤</span><small>DOSYA</small></button><button class="tool" data-panel="notebook"><span>✎</span><small>DEFTER</small></button><button class="tool" data-panel="evidence"><span>◇</span><small>KANITLAR</small></button><button class="tool" data-panel="suspects"><span>♙</span><small>ŞÜPHELİLER</small></button></aside>
+ <section class="side-panel" id="sidePanel"><div class="panel-title"><div><small>AKTİF SORUŞTURMA</small><h2 id="panelHeading">Vaka Dosyası</h2></div><button id="panelClose">×</button></div><div id="panelContent"></div></section>
+ <div class="bottom-bar"><div class="objective"><span class="dot"></span><div><small>GÜNCEL HEDEF</small><b id="objectiveText">Polisleri dinle ve dosyayı kabul et</b></div></div><div class="controls"><span>🖱 Tıkla: İncele</span><span>WASD: Hareket</span><span>Sürükle: Kamerayı döndür</span></div></div>
+ <div class="toast" id="toast"></div>
+ <div class="inspect-card" id="inspectCard"><button id="inspectClose">×</button><small>İNCELEME</small><h3 id="inspectTitle"></h3><p id="inspectText"></p><button id="collectEvidence">KANIT OLARAK KAYDET ◇</button></div>
+</div>
+<script type="module" src="game.js"></script></body></html>
